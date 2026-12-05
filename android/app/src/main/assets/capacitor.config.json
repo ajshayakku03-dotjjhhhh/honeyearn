@@ -1,0 +1,9 @@
+{
+	"appId": "com.honeyearn.app",
+	"appName": "Honey Earn",
+	"webDir": "dist",
+	"android": {
+		"backgroundColor": "#FFFFFF",
+		"allowMixedContent": false
+	}
+}

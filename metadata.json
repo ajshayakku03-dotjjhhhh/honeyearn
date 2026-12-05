@@ -1,0 +1,6 @@
+{
+  "name": "LumenEarn",
+  "description": "Watch sponsor ads to earn tokens, then redeem for digital gift cards and passes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

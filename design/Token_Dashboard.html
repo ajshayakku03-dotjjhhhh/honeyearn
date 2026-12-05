@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Token Dashboard — LumenEarn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="49ec1f988b9eed7b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#785A00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FACC15',
+        'light-on-primary-container': '#1C1917',
+        'light-secondary': '#725B23',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEF08A',
+        'light-on-secondary-container': '#251A00',
+        'light-tertiary': '#00658E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E0F2FE',
+        'light-on-tertiary-container': '#00344C',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1917',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F5F5F4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FEFCE8',
+        'light-surface-container': '#FEF9C3',
+        'light-surface-container-high': '#FEF08A',
+        'light-surface-container-highest': '#FDE047',
+        'light-on-surface': '#1C1917',
+        'light-surface-variant': '#F5F5F4',
+        'light-on-surface-variant': '#57534E',
+        'light-outline': '#A8A29E',
+        'light-outline-variant': '#E7E5E4',
+        'light-inverse-surface': '#1C1917',
+        'light-inverse-on-surface': '#FAFAF9',
+        'light-inverse-primary': '#FACC15',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#FACC15',
+        'dark-on-primary': '#1C1917',
+        'dark-primary-container': '#CA8A04',
+        'dark-on-primary-container': '#2F2F2F',
+        'dark-secondary': '#E2C380',
+        'dark-on-secondary': '#251A00',
+        'dark-secondary-container': '#59440C',
+        'dark-on-secondary-container': '#FEF08A',
+        'dark-tertiary': '#ADDDFF',
+        'dark-on-tertiary': '#00344C',
+        'dark-tertiary-container': '#004C6C',
+        'dark-on-tertiary-container': '#E0F2FE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#14120E',
+        'dark-on-background': '#F5F5F4',
+        'dark-surface': '#14120E',
+        'dark-surface-dim': '#14120E',
+        'dark-surface-bright': '#292520',
+        'dark-surface-container-lowest': '#0C0A08',
+        'dark-surface-container-low': '#1C1915',
+        'dark-surface-container': '#24201A',
+        'dark-surface-container-high': '#2F2A22',
+        'dark-surface-container-highest': '#3A3429',
+        'dark-on-surface': '#F5F5F4',
+        'dark-surface-variant': '#292520',
+        'dark-on-surface-variant': '#D6D3D1',
+        'dark-outline': '#78716C',
+        'dark-outline-variant': '#44403C',
+        'dark-inverse-surface': '#F5F5F4',
+        'dark-inverse-on-surface': '#1C1917',
+        'dark-inverse-primary': '#785A00',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen bg-light-surface flex flex-col">
+    <main class="w-full max-w-6xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Top Balance Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-container text-light-on-primary-container">
+            <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">toll</span>
+          </span>
+          <div class="flex flex-col">
+            <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">LumenEarn</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Watch sponsor ads to earn tokens, then redeem for perks.</p>
+          </div>
+        </div>
+
+        <div class="inline-flex items-center gap-gutter-md bg-light-surface-container-low border border-light-primary-container rounded px-gutter-lg py-gutter-sm self-start sm:self-auto">
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Your Token Balance</span>
+            <span id="token-balance-display" class="font-mono text-mono-lg text-light-on-surface tabular-nums" data-design-text-token="mono-lg">320 Tokens</span>
+          </div>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live balance" class="inline-block w-2.5 h-2.5 rounded-full bg-light-primary-container border border-light-primary"></span>
+        </div>
+      </header>
+
+      <!-- Two-Module Dashboard Grid (Watch Ads & Earn Tokens | Redeem Tokens) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Module 1: Watch Ads & Earn Tokens (7 columns) -->
+        <section aria-labelledby="watch-ads-heading" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="lg:col-span-7 bg-light-surface text-light-on-surface border border-light-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg h-full">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">smart_display</span>
+              <h2 id="watch-ads-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Watch Ads &amp; Earn Tokens</h2>
+            </div>
+            <span id="ads-remaining-badge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs bg-light-surface-container text-light-on-surface rounded-full border border-light-outline-variant">
+              <span class="font-label text-label-md" data-design-text-token="label-md">3 ready</span>
+            </span>
+          </header>
+
+          <!-- Featured Next Ad Slot -->
+          <article id="featured-ad-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-low text-light-on-surface border border-light-primary-container rounded p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">Featured Sponsor Ad</span>
+                <h3 id="featured-ad-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">SolarGrid Studio Spot</h3>
+                <p id="featured-ad-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Clean energy home battery showcase. Watch the full 15s clip to credit your balance.
+                </p>
+              </div>
+              <span id="featured-ad-reward" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs bg-light-primary-container text-light-on-primary-container rounded-full shrink-0">
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">+40 Tokens</span>
+              </span>
+            </div>
+
+            <!-- Simulated Playback Progress Bar (hidden until watching) -->
+            <div id="ad-progress-wrap" class="hidden flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span id="ad-progress-label" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Playing sponsor clip...</span>
+                <span id="ad-progress-timer" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">3s</span>
+              </div>
+              <div class="w-full h-2 bg-light-surface border border-light-outline-variant rounded-full overflow-hidden">
+                <div id="ad-progress-bar" class="h-full bg-light-primary-container transition-colors duration-state-change" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">schedule</span>
+                <span id="featured-ad-duration" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">15s duration · Instant credit</span>
+              </div>
+              <button id="watch-featured-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="startAdWatch(&#39;featured&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-light-primary-container text-light-on-primary-container border border-light-primary-container rounded hover:bg-light-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="material-symbols-outlined" aria-hidden="true">play_circle</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Watch Ad (+40 Tokens)</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Up Next Ad Queue -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">More Ads to Watch</h3>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <!-- Queue Ad 1 -->
+              <div id="ad-row-1" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface text-light-on-surface border border-light-outline-variant rounded p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:border-light-primary-container hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container text-light-on-surface shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">local_cafe</span>
+                  </span>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Nordic Roast Coffee Reel</span>
+                    <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">20s sponsor video</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-sm self-end sm:self-auto">
+                  <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container px-gutter-sm py-gutter-xs rounded-full tabular-nums" data-design-text-token="mono-sm">+55 Tokens</span>
+                  <button id="watch-btn-1" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="startAdWatch(&#39;ad1&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface text-light-on-surface border border-light-outline-variant rounded hover:bg-light-primary-container hover:border-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                    <span class="font-label text-label-lg" data-design-text-token="label-lg">Watch Ad</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Queue Ad 2 -->
+              <div id="ad-row-2" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface text-light-on-surface border border-light-outline-variant rounded p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md hover:border-light-primary-container hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container text-light-on-surface shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">cloud_done</span>
+                  </span>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">CloudSync Workspace Demo</span>
+                    <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">30s product highlight</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-sm self-end sm:self-auto">
+                  <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container px-gutter-sm py-gutter-xs rounded-full tabular-nums" data-design-text-token="mono-sm">+75 Tokens</span>
+                  <button id="watch-btn-2" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="startAdWatch(&#39;ad2&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface text-light-on-surface border border-light-outline-variant rounded hover:bg-light-primary-container hover:border-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                    <span class="font-label text-label-lg" data-design-text-token="label-lg">Watch Ad</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Module 2: Redeem Tokens (5 columns) -->
+        <section aria-labelledby="redeem-tokens-heading" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="lg:col-span-5 bg-light-surface text-light-on-surface border border-light-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg h-full">
+          <header class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">redeem</span>
+              <h2 id="redeem-tokens-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Redeem Tokens</h2>
+            </div>
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs bg-light-surface-container-low text-light-on-surface rounded-full border border-light-primary-container">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Instant delivery</span>
+            </span>
+          </header>
+
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Exchange earned tokens for digital gift cards and passes.
+          </p>
+
+          <!-- Reward List -->
+          <div class="flex flex-col gap-gutter-md flex-1">
+
+            <!-- Reward 1: 250 Tokens (Available immediately) -->
+            <article id="reward-card-1" class="bg-light-surface-container-low border border-light-primary-container rounded p-gutter-md flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary-container text-light-on-primary-container shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">coffee</span>
+                  </span>
+                  <div class="flex flex-col">
+                    <h3 class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Espresso Bar $5 Voucher</h3>
+                    <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Instant digital code</span>
+                  </div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-primary-container bg-light-primary-container px-gutter-sm py-gutter-xs rounded-full shrink-0 tabular-nums" data-design-text-token="mono-sm">250 Tokens</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span id="reward-status-1" class="font-label text-label-md text-success" data-design-text-token="label-md">Ready to redeem</span>
+                <button id="redeem-btn-1" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="redeemReward(1, 250, &#39;Espresso Bar $5 Voucher&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-primary-container text-light-on-primary-container border border-light-primary-container rounded hover:bg-light-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Redeem</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Reward 2: 500 Tokens -->
+            <article id="reward-card-2" class="bg-light-surface border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container text-light-on-surface shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">movie</span>
+                  </span>
+                  <div class="flex flex-col">
+                    <h3 class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">StreamPlus 1-Month Pass</h3>
+                    <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ad-free HD streaming</span>
+                  </div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container px-gutter-sm py-gutter-xs rounded-full shrink-0 tabular-nums" data-design-text-token="mono-sm">500 Tokens</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span id="reward-status-2" class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">Need 180 more</span>
+                <button id="redeem-btn-2" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled onclick="redeemReward(2, 500, &#39;StreamPlus 1-Month Pass&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant rounded opacity-60 cursor-not-allowed">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Redeem</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Reward 3: 850 Tokens -->
+            <article id="reward-card-3" class="bg-light-surface border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container text-light-on-surface shrink-0">
+                    <span class="material-symbols-outlined" aria-hidden="true">directions_subway</span>
+                  </span>
+                  <div class="flex flex-col">
+                    <h3 class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">CityTransit $10 Credit</h3>
+                    <span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Metro &amp; bus wallet top-up</span>
+                  </div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container px-gutter-sm py-gutter-xs rounded-full shrink-0 tabular-nums" data-design-text-token="mono-sm">850 Tokens</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span id="reward-status-3" class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">Need 530 more</span>
+                <button id="redeem-btn-3" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled onclick="redeemReward(3, 850, &#39;CityTransit $10 Credit&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant rounded opacity-60 cursor-not-allowed">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Redeem</span>
+                </button>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let balance = 320;
+    let isWatching = false;
+    const rewards = [
+      { id: 1, cost: 250, redeemed: false },
+      { id: 2, cost: 500, redeemed: false },
+      { id: 3, cost: 850, redeemed: false }
+    ];
+    const adPayouts = {
+      featured: { tokens: 40, btnId: 'watch-featured-btn', label: 'SolarGrid Studio Spot' },
+      ad1: { tokens: 55, btnId: 'watch-btn-1', label: 'Nordic Roast Coffee Reel' },
+      ad2: { tokens: 75, btnId: 'watch-btn-2', label: 'CloudSync Workspace Demo' }
+    };
+
+    function updateBalanceUI() {
+      const display = document.getElementById('token-balance-display');
+      if (display) {
+        display.textContent = balance.toLocaleString() + ' Tokens';
+      }
+      rewards.forEach((r) => {
+        const btn = document.getElementById('redeem-btn-' + r.id);
+        const status = document.getElementById('reward-status-' + r.id);
+        const card = document.getElementById('reward-card-' + r.id);
+        if (!btn || !status || !card) return;
+        if (r.redeemed) {
+          btn.disabled = true;
+          btn.className = 'inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-success text-on-success rounded cursor-default';
+          btn.innerHTML = '<span class="font-label text-label-lg" data-design-text-token="label-lg">Redeemed</span>';
+          status.textContent = 'Code sent';
+          status.className = 'font-label text-label-md text-success';
+          return;
+        }
+        if (balance >= r.cost) {
+          btn.disabled = false;
+          btn.className = 'inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-primary-container text-light-on-primary-container border border-light-primary-container rounded hover:bg-light-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change cursor-pointer';
+          status.textContent = 'Ready to redeem';
+          status.className = 'font-label text-label-md text-success';
+          card.className = 'bg-light-surface-container-low border border-light-primary-container rounded p-gutter-md flex flex-col gap-gutter-md';
+        } else {
+          btn.disabled = true;
+          btn.className = 'inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant rounded opacity-60 cursor-not-allowed';
+          status.textContent = 'Need ' + (r.cost - balance).toLocaleString() + ' more';
+          status.className = 'font-label text-label-md text-light-on-surface-variant tabular-nums';
+          card.className = 'bg-light-surface border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-md';
+        }
+      });
+    }
+
+    function startAdWatch(key) {
+      if (isWatching) return;
+      const ad = adPayouts[key];
+      if (!ad) return;
+      isWatching = true;
+      const progressWrap = document.getElementById('ad-progress-wrap');
+      const progressBar = document.getElementById('ad-progress-bar');
+      const progressLabel = document.getElementById('ad-progress-label');
+      const progressTimer = document.getElementById('ad-progress-timer');
+
+      progressWrap.classList.remove('hidden');
+      progressWrap.classList.add('flex');
+      progressLabel.textContent = 'Watching: ' + ad.label;
+
+      let seconds = 3;
+      progressTimer.textContent = seconds + 's';
+      progressBar.style.width = '10%';
+
+      const interval = setInterval(() => {
+        seconds -= 1;
+        if (seconds > 0) {
+          progressTimer.textContent = seconds + 's';
+          progressBar.style.width = seconds === 2 ? '45%' : '80%';
+        } else {
+          clearInterval(interval);
+          progressBar.style.width = '100%';
+          progressTimer.textContent = '+' + ad.tokens + ' Tokens';
+          progressLabel.textContent = 'Credited to your balance!';
+          balance += ad.tokens;
+          updateBalanceUI();
+          setTimeout(() => {
+            progressWrap.classList.add('hidden');
+            progressWrap.classList.remove('flex');
+            progressBar.style.width = '0%';
+            isWatching = false;
+          }, 900);
+        }
+      }, 800);
+    }
+
+    function redeemReward(id, cost) {
+      const reward = rewards.find((r) => r.id === id);
+      if (!reward || reward.redeemed || balance < cost) return;
+      balance -= cost;
+      reward.redeemed = true;
+      updateBalanceUI();
+    }
+  </script>
+
+
+</body></html>

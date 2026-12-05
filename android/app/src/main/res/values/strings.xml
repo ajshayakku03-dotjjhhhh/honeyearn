@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Honey Earn</string>
+    <string name="title_activity_main">Honey Earn</string>
+    <string name="package_name">com.honeyearn.app</string>
+    <string name="custom_url_scheme">com.honeyearn.app</string>
+</resources>

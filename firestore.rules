@@ -1,0 +1,201 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ajshayakku03@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserWallet(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'name', 'email', 'balance', 'totalEarned', 'totalWithdrawn',
+        'adCursorRewarded', 'adCursorInterstitial', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'name', 'email', 'balance', 'totalEarned', 'totalWithdrawn',
+        'adCursorRewarded', 'adCursorInterstitial', 'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && data.uid == userId && isValidId(data.uid)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+      && data.balance is int && data.balance >= 0 && data.balance <= 100000000
+      && data.totalEarned is int && data.totalEarned >= 0 && data.totalEarned <= 100000000
+      && data.totalWithdrawn is int && data.totalWithdrawn >= 0 && data.totalWithdrawn <= 100000000
+      && data.adCursorRewarded is int && data.adCursorRewarded >= 0 && data.adCursorRewarded <= 10000000
+      && data.adCursorInterstitial is int && data.adCursorInterstitial >= 0 && data.adCursorInterstitial <= 10000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidEarnEvent(data, userId) {
+      return data.keys().hasAll(['userId', 'adFormat', 'label', 'tokens', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'adFormat', 'label', 'tokens', 'createdAt'])
+      && data.userId is string && data.userId == userId && isValidId(data.userId)
+      && data.adFormat is string && data.adFormat in ['rewarded', 'interstitial']
+      && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+      && data.tokens is int && ((data.adFormat == 'rewarded' && data.tokens == 5) || (data.adFormat == 'interstitial' && data.tokens == 2))
+      && data.createdAt is timestamp;
+    }
+
+    function isValidWithdrawal(data) {
+      return data.keys().hasAll([
+        'userId', 'reference', 'userName', 'userEmail', 'method',
+        'destination', 'tokens', 'usdValue', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'reference', 'userName', 'userEmail', 'method',
+        'destination', 'tokens', 'usdValue', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.userId is string && isValidId(data.userId)
+      && data.reference is string && data.reference.size() >= 3 && data.reference.size() <= 32
+      && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 80
+      && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160
+      && data.method is string && data.method in ['paypal', 'upi', 'bank', 'giftcard']
+      && data.destination is string && data.destination.size() >= 2 && data.destination.size() <= 160
+      && data.tokens is int && data.tokens >= 500 && data.tokens <= 10000000
+      && data.usdValue is string && data.usdValue.size() >= 1 && data.usdValue.size() <= 20
+      && data.status is string && data.status in ['Pending', 'Completed', 'Returned']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserWallet(incoming(), userId)
+        && incoming().balance == 0
+        && incoming().totalEarned == 0
+        && incoming().totalWithdrawn == 0
+        && incoming().adCursorRewarded == 0
+        && incoming().adCursorInterstitial == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidUserWallet(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'balance', 'totalEarned', 'adCursorRewarded', 'adCursorInterstitial', 'updatedAt'
+            ])
+            && (incoming().balance - existing().balance) in [2, 5]
+            && (incoming().totalEarned - existing().totalEarned) == (incoming().balance - existing().balance)
+            && incoming().adCursorRewarded >= existing().adCursorRewarded
+            && incoming().adCursorInterstitial >= existing().adCursorInterstitial
+            && (
+              (incoming().adCursorRewarded - existing().adCursorRewarded) +
+              (incoming().adCursorInterstitial - existing().adCursorInterstitial)
+            ) == 1
+          ) ||
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'updatedAt'])
+            && incoming().balance <= existing().balance - 500
+            && incoming().balance >= 0
+          ) ||
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      match /earnEvents/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId)
+          && isValidId(eventId)
+          && isOwner(userId)
+          && isValidEarnEvent(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update, delete: if false;
+      }
+    }
+
+    match /withdrawals/{withdrawalId} {
+      allow get: if isValidId(withdrawalId)
+        && isVerifiedUser()
+        && (existing().userId == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(withdrawalId)
+        && isVerifiedUser()
+        && isValidWithdrawal(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.balance
+          == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.balance - incoming().tokens;
+
+      allow update: if isValidId(withdrawalId)
+        && isAdmin()
+        && isValidWithdrawal(incoming())
+        && incoming().userId == existing().userId
+        && incoming().reference == existing().reference
+        && incoming().tokens == existing().tokens
+        && incoming().method == existing().method
+        && incoming().destination == existing().destination
+        && incoming().usdValue == existing().usdValue
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().status != existing().status;
+
+      allow delete: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

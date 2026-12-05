@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "UserWallet": {
+      "title": "UserWallet",
+      "description": "Authenticated user profile, wallet token balances, and ad rotation cursors.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the wallet owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "balance": {
+          "type": "integer",
+          "description": "Available token balance in user wallet."
+        },
+        "totalEarned": {
+          "type": "integer",
+          "description": "Cumulative lifetime earned tokens."
+        },
+        "totalWithdrawn": {
+          "type": "integer",
+          "description": "Cumulative tokens completed via approved withdrawals."
+        },
+        "adCursorRewarded": {
+          "type": "integer",
+          "description": "Rotation cursor for rewarded ads."
+        },
+        "adCursorInterstitial": {
+          "type": "integer",
+          "description": "Rotation cursor for interstitial ads."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the wallet was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the wallet was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "balance",
+        "totalEarned",
+        "totalWithdrawn",
+        "adCursorRewarded",
+        "adCursorInterstitial",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EarnEvent": {
+      "title": "EarnEvent",
+      "description": "Immutable record of tokens credited directly from watching an ad.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adFormat": {
+          "type": "string",
+          "enum": ["rewarded", "interstitial"],
+          "description": "Format of the completed ad."
+        },
+        "label": {
+          "type": "string",
+          "description": "Short label of the completed ad.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "tokens": {
+          "type": "integer",
+          "description": "Tokens earned from this ad."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the earn event."
+        }
+      },
+      "required": ["userId", "adFormat", "label", "tokens", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "User withdrawal order deducted from wallet and queued for Admin review.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Human-readable withdrawal reference code.",
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "userName": {
+          "type": "string",
+          "description": "Requester display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Requester email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "method": {
+          "type": "string",
+          "enum": ["paypal", "upi", "bank", "giftcard"],
+          "description": "Selected payout channel."
+        },
+        "destination": {
+          "type": "string",
+          "description": "Payout destination account or ID.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "tokens": {
+          "type": "integer",
+          "description": "Requested token amount (>= 500)."
+        },
+        "usdValue": {
+          "type": "string",
+          "description": "Formatted USD equivalent at $0.10 per token.",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Completed", "Returned"],
+          "description": "Order status controlled by Admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was created or updated."
+        }
+      },
+      "required": [
+        "userId",
+        "reference",
+        "userName",
+        "userEmail",
+        "method",
+        "destination",
+        "tokens",
+        "usdValue",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted admin marker document.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Admin role marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin role was assigned."
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWallet" },
+      "description": "Per-user wallet profile, token balance, and ad rotation cursors."
+    },
+    "/users/{userId}/earnEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/EarnEvent" },
+      "description": "Immutable per-user ad completion credit log."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Shared collection of all user withdrawal requests managed by Admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Server-verified admin membership lookup collection."
+    }
+  }
+}

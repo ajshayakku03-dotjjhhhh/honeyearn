@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Semantic Colors from Stitch Design System */
+  --color-success: #15803D;
+  --color-on-success: #FFFFFF;
+  --color-warning: #B45309;
+  --color-on-warning: #FFFFFF;
+
+  --color-light-primary: #785A00;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #FACC15;
+  --color-light-on-primary-container: #1C1917;
+  --color-light-secondary: #725B23;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FEF08A;
+  --color-light-on-secondary-container: #251A00;
+  --color-light-tertiary: #00658E;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #E0F2FE;
+  --color-light-on-tertiary-container: #00344C;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FFFFFF;
+  --color-light-on-background: #1C1917;
+  --color-light-surface: #FFFFFF;
+  --color-light-surface-dim: #F5F5F4;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #FEFCE8;
+  --color-light-surface-container: #FEF9C3;
+  --color-light-surface-container-high: #FEF08A;
+  --color-light-surface-container-highest: #FDE047;
+  --color-light-on-surface: #1C1917;
+  --color-light-surface-variant: #F5F5F4;
+  --color-light-on-surface-variant: #57534E;
+  --color-light-outline: #A8A29E;
+  --color-light-outline-variant: #E7E5E4;
+  --color-light-inverse-surface: #1C1917;
+  --color-light-inverse-on-surface: #FAFAF9;
+  --color-light-inverse-primary: #FACC15;
+
+  --color-dark-primary: #FACC15;
+  --color-dark-on-primary: #1C1917;
+  --color-dark-primary-container: #CA8A04;
+  --color-dark-on-primary-container: #2F2F2F;
+  --color-dark-secondary: #E2C380;
+  --color-dark-on-secondary: #251A00;
+  --color-dark-secondary-container: #59440C;
+  --color-dark-on-secondary-container: #FEF08A;
+  --color-dark-tertiary: #ADDDFF;
+  --color-dark-on-tertiary: #00344C;
+  --color-dark-tertiary-container: #004C6C;
+  --color-dark-on-tertiary-container: #E0F2FE;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-background: #14120E;
+  --color-dark-on-background: #F5F5F4;
+  --color-dark-surface: #14120E;
+  --color-dark-surface-dim: #14120E;
+  --color-dark-surface-bright: #292520;
+  --color-dark-surface-container-lowest: #0C0A08;
+  --color-dark-surface-container-low: #1C1915;
+  --color-dark-surface-container: #24201A;
+  --color-dark-surface-container-high: #2F2A22;
+  --color-dark-surface-container-highest: #3A3429;
+  --color-dark-on-surface: #F5F5F4;
+  --color-dark-surface-variant: #292520;
+  --color-dark-on-surface-variant: #D6D3D1;
+  --color-dark-outline: #78716C;
+  --color-dark-outline-variant: #44403C;
+  --color-dark-inverse-surface: #F5F5F4;
+  --color-dark-inverse-on-surface: #1C1917;
+  --color-dark-inverse-primary: #785A00;
+
+  /* Spacing tokens */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 32px;
+
+  /* Typography */
+  --font-display: "Instrument Sans", sans-serif;
+  --font-headline: "Instrument Sans", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-label: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-size: 24px;
+  user-select: none;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1;
+}
+
+/* Custom typography helper classes matching Stitch token scale */
+.text-headline-md {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  font-weight: 600;
+}
+.text-title-lg {
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+.text-title-md {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+.text-body-md {
+  font-size: 14px;
+  line-height: 21px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+.text-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+.text-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 600;
+}
+.text-mono-lg {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+.text-mono-sm {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
