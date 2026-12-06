@@ -80,6 +80,7 @@ export default function App() {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isAdminAuthorized, setIsAdminAuthorized] = useState(false);
+  const [authBootstrapError, setAuthBootstrapError] = useState<string | null>(null);
 
   const [activeView, setActiveView] = useState<AppView>('dashboard');
   const [activeAdFormat, setActiveAdFormat] = useState<AdFormat | null>(null);
@@ -191,9 +192,14 @@ export default function App() {
     setIsEmailVerified(true);
   }, []);
 
-  // Auth state listener & initial wallet document provisioning
+  // Auth state listener & initial wallet document provisioning (with failsafe so UI never hangs)
   useEffect(() => {
+    const authFailsafe = window.setTimeout(() => {
+      setAuthReady(true);
+    }, 2000);
+
     const unsub = onAuthStateChanged(auth, async (user) => {
+      setAuthBootstrapError(null);
       setFirebaseUser(user);
       if (!user) {
         setIsEmailVerified(false);
@@ -208,6 +214,7 @@ export default function App() {
         setAdminOrders([]);
         setIsAdminUnlocked(false);
         setActiveView('dashboard');
+        window.clearTimeout(authFailsafe);
         setAuthReady(true);
         return;
       }
@@ -215,15 +222,30 @@ export default function App() {
       if (!user.emailVerified) {
         setIsEmailVerified(false);
         setIsAdminAuthorized(false);
+        window.clearTimeout(authFailsafe);
         setAuthReady(true);
         return;
       }
 
-      await syncVerifiedUser(user);
-      setAuthReady(true);
+      try {
+        await syncVerifiedUser(user);
+      } catch (err) {
+        setIsEmailVerified(false);
+        setAuthBootstrapError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to connect to your account right now.'
+        );
+      } finally {
+        window.clearTimeout(authFailsafe);
+        setAuthReady(true);
+      }
     });
 
-    return unsub;
+    return () => {
+      window.clearTimeout(authFailsafe);
+      unsub();
+    };
   }, [syncVerifiedUser]);
 
   // Live subscription to the authenticated user's own wallet & withdrawals
@@ -750,6 +772,7 @@ export default function App() {
     return (
       <AuthGate
         unverifiedUser={firebaseUser}
+        externalError={authBootstrapError}
         onVerificationConfirmed={handleVerificationConfirmed}
       />
     );

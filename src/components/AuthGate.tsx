@@ -1,10 +1,12 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   User,
@@ -21,6 +23,7 @@ import { TokenCoin } from './TokenCoin';
 
 interface AuthGateProps {
   unverifiedUser?: User | null;
+  externalError?: string | null;
   onVerificationConfirmed?: () => Promise<void>;
 }
 
@@ -31,14 +34,20 @@ function mapAuthError(err: unknown): string {
   if (raw.includes('popup-closed-by-user')) {
     return 'Google sign-in was canceled. Please try again.';
   }
-  if (raw.includes('disallowed_useragent') || raw.includes('auth/operation-not-supported-in-this-environment')) {
-    return 'Google popup login is blocked inside the Android app WebView. Please use Email & Password above.';
+  if (
+    raw.includes('disallowed_useragent') ||
+    raw.includes('auth/operation-not-supported-in-this-environment')
+  ) {
+    return 'Google popup sign-in is not supported in this in-app browser. Please use Email & Password above.';
+  }
+  if (raw.includes('auth/unauthorized-domain')) {
+    return 'This website domain is not authorized in Firebase Authentication → Settings → Authorized domains.';
   }
   if (raw.includes('auth/operation-not-allowed')) {
-    return 'Email/Password sign-in is not enabled yet in Firebase Console. Enable it under Authentication → Sign-in method.';
+    return 'Email/Password sign-in is not enabled yet in Firebase Console. Enable it under Build → Authentication → Sign-in method.';
   }
   if (raw.includes('auth/email-already-in-use')) {
-    return 'An account with this email already exists. Switch to Sign In instead.';
+    return 'An account with this email already exists. Tap Sign In instead.';
   }
   if (
     raw.includes('auth/invalid-credential') ||
@@ -53,6 +62,9 @@ function mapAuthError(err: unknown): string {
   if (raw.includes('auth/invalid-email')) {
     return 'Please enter a valid email address.';
   }
+  if (raw.includes('auth/network-request-failed')) {
+    return 'Network connection error. Please check your internet and try again.';
+  }
   if (raw.includes('auth/too-many-requests')) {
     return 'Too many attempts. Please wait a moment and try again.';
   }
@@ -61,6 +73,7 @@ function mapAuthError(err: unknown): string {
 
 export function AuthGate({
   unverifiedUser = null,
+  externalError = null,
   onVerificationConfirmed,
 }: AuthGateProps) {
   const nativeAndroid = isNativeAndroidApp();
@@ -68,29 +81,63 @@ export function AuthGate({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(externalError);
   const [info, setInfo] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (externalError) {
+      setError(externalError);
+    }
+  }, [externalError]);
+
+  useEffect(() => {
+    if (nativeAndroid) return;
+    getRedirectResult(auth).catch((err) => {
+      if (err) {
+        setError(mapAuthError(err));
+      }
+    });
+  }, [nativeAndroid]);
+
+  const handleModeChange = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setError(null);
+    setInfo(null);
+  };
 
   const handleEmailSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
 
+    const cleanName = name.trim();
     const cleanEmail = email.trim();
-    if (!cleanEmail || !password) {
-      setError('Please enter your email and password.');
+
+    if (mode === 'signup' && cleanName.length < 2) {
+      setError('Please enter your full name (at least 2 characters).');
+      return;
+    }
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
       return;
     }
 
     setBusy(true);
     try {
       if (mode === 'signup') {
-        const cleanName = name.trim() || cleanEmail.split('@')[0] || 'Honey User';
+        const display = cleanName || cleanEmail.split('@')[0] || 'Honey User';
         const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-        await updateProfile(cred.user, { displayName: cleanName.slice(0, 80) });
+        await updateProfile(cred.user, { displayName: display.slice(0, 80) });
         await sendEmailVerification(cred.user);
-        setInfo('Account created! Check your inbox for the verification link.');
+        setInfo('Account created! Check your email inbox for the verification link.');
       } else {
         await signInWithEmailAndPassword(auth, cleanEmail, password);
       }
@@ -105,14 +152,14 @@ export function AuthGate({
     setError(null);
     setInfo(null);
     const cleanEmail = email.trim();
-    if (!cleanEmail) {
-      setError('Enter your email address above first to receive a password reset link.');
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Enter your valid email address above first, then tap Forgot password.');
       return;
     }
     setBusy(true);
     try {
       await sendPasswordResetEmail(auth, cleanEmail);
-      setInfo(`Password reset link sent to ${cleanEmail}.`);
+      setInfo(`Password reset link sent to ${cleanEmail}. Check your inbox or spam folder.`);
     } catch (err) {
       setError(mapAuthError(err));
     } finally {
@@ -127,7 +174,17 @@ export function AuthGate({
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      setError(mapAuthError(err));
+      const raw = err instanceof Error ? err.message : String(err);
+      if (raw.includes('auth/popup-blocked') && !nativeAndroid) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          setError(mapAuthError(redirectErr));
+        }
+      } else {
+        setError(mapAuthError(err));
+      }
     } finally {
       setBusy(false);
     }
@@ -162,7 +219,7 @@ export function AuthGate({
           await onVerificationConfirmed();
         }
       } else {
-        setError('Email is not verified yet. Open the link we sent to your inbox, then tap again.');
+        setError('Email is not verified yet. Open the link sent to your inbox, then tap Continue.');
       }
     } catch (err) {
       setError(mapAuthError(err));
@@ -198,19 +255,25 @@ export function AuthGate({
               <span className="font-semibold text-light-on-surface dark:text-dark-on-surface">
                 {unverifiedUser.email}
               </span>
-              . Click the link in your inbox (check Spam if needed), then continue.
+              . Tap the link in your inbox (check Spam if needed), then press Continue below.
             </p>
           </div>
 
           {info && (
-            <p role="status" className="font-body text-sm text-success dark:text-emerald-400">
+            <div
+              role="status"
+              className="w-full rounded-lg border border-success/40 bg-light-surface dark:bg-dark-surface px-3.5 py-2.5 text-left font-body text-sm text-success dark:text-emerald-400"
+            >
               {info}
-            </p>
+            </div>
           )}
           {error && (
-            <p role="alert" className="font-body text-sm text-light-error dark:text-dark-error">
+            <div
+              role="alert"
+              className="w-full rounded-lg border border-light-error/40 bg-light-error-container dark:bg-dark-error-container px-3.5 py-2.5 text-left font-body text-sm text-light-error dark:text-dark-error"
+            >
               {error}
-            </p>
+            </div>
           )}
 
           <div className="w-full flex flex-col gap-2.5">
@@ -262,10 +325,12 @@ export function AuthGate({
 
         <div className="flex flex-col gap-1.5">
           <h1 className="font-headline text-[28px] leading-[34px] font-bold text-light-on-surface dark:text-dark-on-surface">
-            {APP_NAME}
+            {mode === 'signup' ? 'Create Account' : APP_NAME}
           </h1>
           <p className="font-body text-body-md leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Sign in to save your earned tokens in the cloud and submit withdrawal requests.
+            {mode === 'signup'
+              ? `Create your ${APP_NAME} account to earn tokens and withdraw rewards.`
+              : 'Sign in to save your earned tokens in the cloud and submit withdrawal requests.'}
           </p>
         </div>
 
@@ -291,12 +356,8 @@ export function AuthGate({
         >
           <button
             type="button"
-            onClick={() => {
-              setMode('signin');
-              setError(null);
-              setInfo(null);
-            }}
-            className={`min-h-[40px] rounded-md font-label text-label-md cursor-pointer transition-colors ${
+            onClick={() => handleModeChange('signin')}
+            className={`min-h-[42px] rounded-md font-label text-label-md cursor-pointer transition-colors ${
               mode === 'signin'
                 ? 'bg-light-primary-container dark:bg-dark-primary text-light-on-primary-container dark:text-dark-on-primary'
                 : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -306,12 +367,8 @@ export function AuthGate({
           </button>
           <button
             type="button"
-            onClick={() => {
-              setMode('signup');
-              setError(null);
-              setInfo(null);
-            }}
-            className={`min-h-[40px] rounded-md font-label text-label-md cursor-pointer transition-colors ${
+            onClick={() => handleModeChange('signup')}
+            className={`min-h-[42px] rounded-md font-label text-label-md cursor-pointer transition-colors ${
               mode === 'signup'
                 ? 'bg-light-primary-container dark:bg-dark-primary text-light-on-primary-container dark:text-dark-on-primary'
                 : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
@@ -321,8 +378,9 @@ export function AuthGate({
           </button>
         </div>
 
-        {/* Email & Password Form (Works in Android APK & Web) */}
+        {/* Email & Password Form (Works in Android APK & Web, explicit JS validation) */}
         <form
+          noValidate
           onSubmit={(e) => void handleEmailSubmit(e)}
           className="w-full flex flex-col gap-3 text-left"
         >
@@ -356,7 +414,6 @@ export function AuthGate({
             <input
               id="auth-email"
               type="email"
-              required
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -378,34 +435,50 @@ export function AuthGate({
                   type="button"
                   disabled={busy}
                   onClick={() => void handlePasswordReset()}
-                  className="font-label text-xs text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
+                  className="font-label text-xs text-light-primary dark:text-dark-primary hover:underline cursor-pointer py-1"
                 >
                   Forgot password?
                 </button>
               )}
             </div>
-            <input
-              id="auth-password"
-              type="password"
-              required
-              minLength={6}
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:border-light-primary dark:focus:border-dark-primary"
-            />
+            <div className="relative flex items-center">
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                className="w-full min-h-[44px] pl-3 pr-11 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:outline-none focus:border-light-primary dark:focus:border-dark-primary"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-1.5 inline-flex items-center justify-center w-9 h-9 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
           </div>
 
           {info && (
-            <p role="status" className="font-body text-sm text-success dark:text-emerald-400">
+            <div
+              role="status"
+              className="rounded-lg border border-success/40 bg-light-surface dark:bg-dark-surface px-3.5 py-2.5 font-body text-sm text-success dark:text-emerald-400"
+            >
               {info}
-            </p>
+            </div>
           )}
           {error && (
-            <p role="alert" className="font-body text-sm text-light-error dark:text-dark-error">
+            <div
+              role="alert"
+              className="rounded-lg border border-light-error/40 bg-light-error-container dark:bg-dark-error-container px-3.5 py-2.5 font-body text-sm text-light-error dark:text-dark-error"
+            >
               {error}
-            </p>
+            </div>
           )}
 
           <button
@@ -425,6 +498,32 @@ export function AuthGate({
             </span>
           </button>
         </form>
+
+        <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {mode === 'signin' ? (
+            <>
+              New to {APP_NAME}?{' '}
+              <button
+                type="button"
+                onClick={() => handleModeChange('signup')}
+                className="font-label text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
+              >
+                Create an account
+              </button>
+            </>
+          ) : (
+            <>
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => handleModeChange('signin')}
+                className="font-label text-light-primary dark:text-dark-primary hover:underline cursor-pointer"
+              >
+                Sign in instead
+              </button>
+            </>
+          )}
+        </p>
 
         {!nativeAndroid && (
           <>
