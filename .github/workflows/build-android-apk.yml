@@ -25,6 +25,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Install Android 36 SDK and accept licenses
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -32,8 +35,8 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
           SDKMANAGER="$(command -v sdkmanager || find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
           if [ -n "$SDKMANAGER" ]; then
-            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-            yes | "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+            (yes || true) | "$SDKMANAGER" --licenses || true
+            (yes || true) | "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0" || true
           fi
 
       - name: Install npm dependencies
@@ -51,7 +54,18 @@ jobs:
 
       - name: Build installable Android APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt $attempt of 3..."
+            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle download/build failed, retrying in 10s..."
+              sleep 10
+            fi
+          done
+          exit 1
 
       - name: Upload Honey Earn APK artifact
         uses: actions/upload-artifact@v4
