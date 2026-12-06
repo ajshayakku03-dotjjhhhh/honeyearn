@@ -8,8 +8,6 @@ import {
 import { TokenCoin } from './TokenCoin';
 
 interface AdminPanelProps {
-  isAdminAuthorized: boolean;
-  signedInEmail: string | null;
   users: UserWalletRecord[];
   orders: WithdrawalRecord[];
   onOrderAction: (
@@ -25,7 +23,6 @@ interface AdminPanelProps {
     targetUid: string,
     deltaTokens: number
   ) => Promise<string | null>;
-  onSwitchAccount: () => Promise<void>;
   onExitAdmin: () => void;
 }
 
@@ -39,14 +36,11 @@ const METHOD_LABELS: Record<WithdrawalRecord['method'], string> = {
 };
 
 export function AdminPanel({
-  isAdminAuthorized,
-  signedInEmail,
   users,
   orders,
   onOrderAction,
   onUpdateProfile,
   onAdjustWallet,
-  onSwitchAccount,
   onExitAdmin,
 }: AdminPanelProps) {
   const [filter, setFilter] = useState<OrderFilter>('All');
@@ -77,54 +71,6 @@ export function AdminPanel({
       setEditEmail(activeUser.email);
     }
   }, [activeUser?.uid, activeUser?.name, activeUser?.email]);
-
-  if (!isAdminAuthorized) {
-    return (
-      <div className="max-w-2xl w-full mx-auto px-gutter-md py-12 flex flex-col gap-gutter-md">
-        <div className="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-lg flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-lg bg-light-primary-container dark:bg-dark-primary text-light-on-primary-container dark:text-dark-on-primary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-                admin_panel_settings
-              </span>
-            </span>
-            <div className="flex flex-col">
-              <h1 className="font-headline text-title-lg font-bold">
-                Admin Account Required
-              </h1>
-              <span className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Signed in as {signedInEmail ?? 'unknown'}
-              </span>
-            </div>
-          </div>
-
-          <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
-            Cloud security rules only allow your verified admin account to view all users and approve or return withdrawals across devices. Switch to your admin account to continue.
-          </p>
-
-          <div className="flex items-center gap-3 flex-wrap pt-1">
-            <button
-              type="button"
-              onClick={() => void onSwitchAccount()}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary-container dark:bg-dark-primary text-light-on-primary-container dark:text-dark-on-primary font-label text-label-md cursor-pointer whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                switch_account
-              </span>
-              <span>Switch Account</span>
-            </button>
-            <button
-              type="button"
-              onClick={onExitAdmin}
-              className="min-h-[44px] px-4 py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md cursor-pointer whitespace-nowrap"
-            >
-              Exit Admin
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   const pendingOrdersCount = orders.filter((o) => o.status === 'Pending').length;
   const doneOrdersCount = orders.filter((o) => o.status === 'Completed').length;

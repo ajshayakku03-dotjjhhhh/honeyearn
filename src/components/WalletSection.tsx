@@ -21,7 +21,6 @@ interface WalletSectionProps {
     tokens: number
   ) => Promise<string | null> | string | null;
   onBackToDashboard: () => void;
-  onSignOut?: () => void;
   onSecretHeaderTap?: () => void;
 }
 
@@ -64,7 +63,6 @@ export function WalletSection({
   withdrawalHistory,
   onWithdraw,
   onBackToDashboard,
-  onSignOut,
   onSecretHeaderTap,
 }: WalletSectionProps) {
   const [method, setMethod] = useState<WithdrawalMethod>('paypal');
@@ -162,19 +160,6 @@ export function WalletSection({
             </span>
             <span>Back to Watch Ads</span>
           </button>
-
-          {onSignOut && (
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                logout
-              </span>
-              <span>Sign Out</span>
-            </button>
-          )}
         </div>
       </div>
 
